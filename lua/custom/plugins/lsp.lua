@@ -306,6 +306,9 @@ return {
         hadolint = {},
         vale = {},
         asm_lsp = {},
+        kotlin_language_server = {
+          filetypes = { 'kotlin', 'kt', 'kts' },
+        },
       }
 
       -- Ensure the servers and tools above are installed
@@ -356,6 +359,10 @@ return {
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
       }
+
+      -- External CLI language servers (not managed by Mason or nvim-lspconfig).
+      -- Currently: the official OMNeT++ opp_lsp for NED/MSG/INI.
+      require('custom.lsp.external').setup(capabilities)
     end,
   },
   {

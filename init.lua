@@ -93,6 +93,16 @@ vim.g.maplocalleader = ' '
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
+-- Neovim has no built-in filetypes for these OMNeT++/INET file types.
+-- The OMNeT++ language server (opp_lsp) is registered in
+-- lua/custom/lsp/external/opp_lsp.lua.
+vim.filetype.add {
+  extension = {
+    ned = 'ned',
+    msg = 'omnetpp-msg',
+  },
+}
+
 -- [[ Setting options ]]
 -- See `:help vim.o`
 -- NOTE: You can change these options as you wish!
@@ -468,6 +478,38 @@ vim.keymap.set('n', '<leader>mg', function()
   vim.cmd('make -f ' .. template_path)
 end, { desc = '[M]ake [G]lobal: Build current dir using template' })
 
+local builtin = require 'telescope.builtin'
+local actions = require 'telescope.actions'
+local action_state = require 'telescope.actions.state'
+
+local function build_makefile(prompt_bufnr)
+  local selected = action_state.get_selected_entry()
+  actions.close(prompt_bufnr)
+  local makefile = selected.value
+
+  print('Building with: ' .. makefile)
+  if vim.fn.filereadable(makefile) == 1 then
+    -- avoid shell makefile space misinterpretation
+    local escaped_mf = vim.fn.fnameescape(makefile)
+    vim.cmd('make -f ' .. escaped_mf)
+  else
+    vim.notify('Could not read makefile: ' .. makefile, vim.log.levels.ERROR)
+  end
+end
+
+local function telescope_makefile_picker()
+  builtin.find_files {
+    prompt_title = 'Select Makefile to Build',
+    find_command = { 'fd', '--type', 'f', '--glob', 'Makefile*' },
+    attach_mappings = function(_, map)
+      map('i', '<CR>', build_makefile)
+      map('n', '<CR>', build_makefile)
+      return true
+    end,
+  }
+end
+
+vim.keymap.set('n', '<leader>sm', telescope_makefile_picker, { desc = '[S]earch [M]akefiles' })
 -- vim.opt.cindent = true -- Enables specific C-style indenting logic
 -- vim.opt.smartindent = true -- Makes the editor "smarter" about new lines
 -- vim.opt.autoindent = true -- Copies indent from current line to the next
