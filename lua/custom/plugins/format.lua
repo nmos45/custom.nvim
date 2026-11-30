@@ -40,6 +40,8 @@ return {
         terraform = { 'terraform_fmt' },
         html = { 'prettierd' },
         markdown = { 'prettierd' },
+        verilog = { 'verible' },
+        systemverilog = { 'verible' },
       },
     },
   },

@@ -100,6 +100,10 @@ vim.filetype.add {
   extension = {
     ned = 'ned',
     msg = 'omnetpp-msg',
+    v = 'verilog',
+    vh = 'verilog',
+    sv = 'systemverilog',
+    svh = 'systemverilog',
   },
 }
 

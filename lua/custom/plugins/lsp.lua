@@ -304,10 +304,13 @@ return {
         ['markdownlint-cli2'] = {},
         tflint = {},
         hadolint = {},
-        vale = {},
         asm_lsp = {},
         kotlin_language_server = {
           filetypes = { 'kotlin', 'kt', 'kts' },
+        },
+        verible = {},
+        harper_ls = {
+          filetypes = { 'text', 'markdown', 'gitcommit' },
         },
       }
 
@@ -337,7 +340,6 @@ return {
         ['markdownlint-cli2'] = true,
         ['tflint'] = true,
         ['hadolint'] = true,
-        ['vale'] = true,
       }
 
       -- merge servers config
@@ -363,6 +365,15 @@ return {
       -- External CLI language servers (not managed by Mason or nvim-lspconfig).
       -- Currently: the official OMNeT++ opp_lsp for NED/MSG/INI.
       require('custom.lsp.external').setup(capabilities)
+
+      -- Toggle LSP for the current buffer
+      vim.keymap.set('n', '<leader>tl', function()
+        if next(vim.lsp.get_clients({ bufnr = 0 })) then
+          vim.cmd('LspStop')
+        else
+          vim.cmd('LspStart')
+        end
+      end, { desc = '[T]oggle [L]SP for buffer' })
     end,
   },
   {
